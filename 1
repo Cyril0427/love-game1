@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en" >
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Do You Love Me? - Puzzle Game</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Pacifico&display=swap');
+
+    /* === BASE STYLES === */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #fff0f5;
+      margin: 0; padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      overflow: hidden;
+      position: relative;
+      color: #d6336c;
+      user-select: none;
+      background-image: radial-gradient(circle at center, #ffe6f0 0%, #fff0f5 80%);
+    }
+    h1 {
+      margin-bottom: 0.5em;
+      font-weight: 700;
+      font-size: 2.8em;
+      text-shadow: 1px 1px 5px #f0c0d0;
+      font-family: 'Pacifico', cursive;
+      animation: popIn 0.8s ease forwards;
+    }
+    .game-container {
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 8px 40px rgba(214,51,108,0.35);
+      padding: 30px 45px;
+      max-width: 420px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      min-height: 360px;
+      perspective: 1000px;
+    }
+    .puzzle {
+      margin-bottom: 20px;
+      opacity: 1;
+      transition: opacity 0.6s ease, transform 0.8s ease;
+      backface-visibility: hidden;
+      transform-style: preserve-3d;
+    }
+    .puzzle.hidden {
+      opacity: 0;
+      pointer-events: none;
+      height: 0;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      transform: rotateY(90deg) translateX(100px);
+    }
+    input[type="text"], input[type="number"] {
+      font-size: 1.1em;
+      padding: 10px 14px;
+      border: 2px solid #d6336c;
+      border-radius: 12px;
+      width: 100%;
+      box-sizing: border-box;
+      margin-top: 8px;
+      transition: border-color 0.4s ease;
+    }
+    input[type="text"]:focus, input[type="number"]:focus {
+      outline: none;
+      border-color: #a3294e;
+      box-shadow: 0 0 10px rgba(214,51,108,0.7);
+    }
+    button {
+      margin-top: 18px;
+      background: linear-gradient(90deg, #d6336c 0%, #ff4081 50%, #d6336c 100%);
+      background-size: 200% 100%;
+      color: white;
+      border: none;
+      padding: 14px 30px;
+      border-radius: 16px;
+      font-size: 1.2em;
+      cursor: pointer;
+      transition: background-position 0.7s ease, transform 0.4s ease;
+      user-select: none;
+      box-shadow: 0 6px 15px rgba(214,51,108,0.45);
+      position: relative;
+      overflow: hidden;
+    }
+    button:hover {
+      background-position: 100% 0;
+      animation: bounce 0.5s;
+      transform: scale(1.1);
+      box-shadow: 0 8px 25px rgba(255, 64, 129, 0.75);
+    }
+    #message {
+      display: none;
+      color: #ff2d77;
+      font-size: 1.5em;
+      line-height: 1.6em;
+      white-space: pre-line;
+      margin-top: 20px;
+      opacity: 0;
+      transform: scale(0.85);
+      transition: opacity 1.8s ease-in-out, transform 0.7s ease;
+      font-weight: 700;
+      user-select: text;
+      text-shadow:
+        0 0 5px #ff5da2,
+        0 0 10px #ff5da2,
+        0 0 20px #ff5da2,
+        0 0 40px #ff2d77,
+        0 0 80px #ff2d77;
+      animation: gentleBounce 4s ease-in-out infinite;
+    }
+    .heart-btn {
+      font-size: 3em;
+      margin: 0 12px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.4s ease;
+      animation: pulseRotate 3.2s infinite;
+      user-select: none;
+      filter: drop-shadow(0 0 2px #d6336c);
+    }
+    .heart-btn:hover {
+      transform: scale(1.45) rotate(15deg);
+      animation-play-state: paused;
+      filter: drop-shadow(0 0 6px #ff4081);
+    }
+    #error1, #error2, #error3 {
+      color: #d6336c;
+      margin-top: 10px;
+      min-height: 1.2em;
+      font-weight: 700;
+      font-style: italic;
+    }
+    /* Animations */
+    @keyframes pulseRotate {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      50% { transform: scale(1.2) rotate(10deg); }
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.7);}
+      100% { opacity: 1; transform: scale(1);}
+    }
+    @keyframes gentleBounce {
+      0%, 100% { transform: scale(1) translateY(0); }
+      50% { transform: scale(1.05) translateY(-10px); }
+    }
+
+    /* Floating hearts background */
+    .floating-heart {
+      position: fixed;
+      font-size: 1.6em;
+      color: #d6336c;
+      opacity: 0.2;
+      animation-name: floatUp, twinkle;
+      animation-timing-function: ease-in-out, ease-in-out;
+      animation-iteration-count: infinite, infinite;
+      animation-duration: 12s, 3s;
+      animation-delay: 0s, 0s;
+      user-select: none;
+      pointer-events: none;
+      filter: drop-shadow(0 0 2px #d6336c);
+      will-change: transform, opacity;
+    }
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) translateX(0);
+        opacity: 0.2;
+      }
+      50% {
+        opacity: 0.5;
+      }
+      100% {
+        transform: translateY(-120vh) translateX(20px);
+        opacity: 0;
+      }
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.2; }
+      50% { opacity: 0.6; }
+    }
+
+    /* Confetti container */
+    #confetti-container {
+      pointer-events: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      overflow: visible;
+      z-index: 9999;
+      user-select: none;
+    }
+    .confetti {
+      position: absolute;
+      width: 8px;
+      height: 14px;
+      background-color: #ff4081;
+      opacity: 0.9;
+      border-radius: 3px;
+      animation-timing-function: linear;
+      will-change: transform, opacity;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Floating hearts in background -->
+<div id="hearts-container"></div>
+
+<!-- Confetti container -->
+<div id="confetti-container"></div>
+
+<div class="game-container" aria-label="Proposal Puzzle Game">
+  <h1>Do You Love Me? ??</h1>
+
+  <!-- Puzzle 1: Word Scramble -->
+  <section id="puzzle1" class="puzzle" aria-labelledby="puzzle1-label" tabindex="0">
+    <div id="puzzle1-label">Unscramble the name:</div>
+    <div><b>PHTEIDE</b></div>
+    <input type="text" id="answer1" placeholder="Your answer..." autocomplete="off" aria-describedby="error1" />
+    <button onclick="checkPuzzle1()" aria-label="Submit answer to puzzle 1">Submit</button>
+    <div id="error1" role="alert" aria-live="assertive"></div>
+  </section>
+
+  <!-- Puzzle 2: Math Challenge -->
+  <section id="puzzle2" class="puzzle hidden" aria-labelledby="puzzle2-label" tabindex="0">
+    <div id="puzzle2-label">Solve: 12 + 8 = ?</div>
+    <input type="number" id="answer2" placeholder="Your answer..." autocomplete="off" aria-describedby="error2" />
+    <button onclick="checkPuzzle2()" aria-label="Submit answer to puzzle 2">Submit</button>
+    <div id="error2" role="alert" aria-live="assertive"></div>
+  </section>
+
+  <!-- Puzzle 3: Matching Hearts -->
+  <section id="puzzle3" class="puzzle hidden" aria-labelledby="puzzle3-label" tabindex="0">
+    <div id="puzzle3-label">Click the ?? heart to continue:</div>
+    <div style="margin-top: 15px;">
+      <button id="heart1" class="heart-btn" aria-label="Broken heart">??</button>
+      <button id="heart2" class="heart-btn" aria-label="Shiny heart">??</button>
+      <button id="heart3" class="heart-btn" aria-label="Broken heart">??</button>
+    </div>
+    <div id="error3" role="alert" aria-live="assertive"></div>
+  </section>
+
+  <!-- Final message -->
+  <div id="message" aria-live="polite"></div>
+</div>
+
+<audio id="bg-music" loop>
+  <source src="https://cdn.pixabay.com/download/audio/2022/02/23/audio_09ec0e9a74.mp3?filename=soft-piano-ambient-music-6903.mp3" type="audio/mpeg" />
+  Your browser does not support the audio element.
+</audio>
+
+<script>
+  const bgMusic = document.getElementById('bg-music');
+  const heartsContainer = document.getElementById('hearts-container');
+  const confettiContainer = document.getElementById('confetti-container');
+
+  // === Floating Hearts Background Animation ===
+  function createFloatingHeart() {
+    const heart = document.createElement('div');
+    heart.classList.add('floating-heart');
+    heart.textContent = '??';
+    heart.style.left = Math.random() * 100 + 'vw';
+    heart.style.fontSize = (Math.random() * 22 + 16) + 'px';
+    heart.style.animationDuration = (10 + Math.random() * 7) + 's';
+    heartsContainer.appendChild(heart);
+    setTimeout(() => {
+      heartsContainer.removeChild(heart);
+    }, 17000);
+  }
+  setInterval(createFloatingHeart, 600);
+
+  // === Confetti Animation ===
+  function createConfettiBurst() {
+    const colors = ['#ff4081', '#d6336c', '#ff7aa9', '#ffaad6'];
+    const count = 100;
+    for(let i = 0; i < count; i++) {
+      const confetti = document.createElement('div');
+      confetti.classList.add('confetti');
+      confetti.style.backgroundColor = colors[Math.floor(Math.random()*colors.length)];
+      confetti.style.left = Math.random() * window.innerWidth + 'px';
+      confetti.style.top = '-20px';
+      confetti.style.width = (Math.random() * 8 + 6) + 'px';
+      confetti.style.height = (Math.random() * 14 + 10) + 'px';
+      confetti.style.opacity = Math.random() * 0.8 + 0.4;
+      confetti.style.transform = `rotate(${Math.random() * 360}deg)`;
+      confetti.style.animationDuration = (3 + Math.random() * 4) + 's';
+      confetti.style.animationName = 'confettiFall';
+      confetti.style.animationTimingFunction = 'linear';
+      confetti.style.animationIterationCount = '1';
+      confettiContainer.appendChild(confetti);
+
+      // Remove after animation
+      confetti.addEventListener('animationend', () => confetti.remove());
+    }
+  }
+
+  // Confetti fall keyframes
+  const style = document.createElement('style');
+  style.textContent = `
+    @keyframes confettiFall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+    }
+  `;
+  document.head.appendChild(style);
+
+  // === Puzzle 1 Check ===
+  function checkPuzzle1() {
+    const answer1 = document.getElementById('answer1').value.trim().toLowerCase();
+    const error1 = document.getElementById('error1');
+
+    if(answer1 === 'deepthi') {
+      error1.textContent = '';
+      showPuzzle(2);
+    } else {
+      error1.textContent = 'Try again! Hint: It\'s a name.';
+    }
+  }
+
+  // === Puzzle 2 Check ===
+  function checkPuzzle2() {
+    const answer2 = document.getElementById('answer2').value.trim();
+    const error2 = document.getElementById('error2');
+
+    if(answer2 === '20') {
+      error2.textContent = '';
+      showPuzzle(3);
+    } else {
+      error2.textContent = 'Oops! That\'s not right.';
+    }
+  }
+
+  // === Puzzle 3 Check ===
+  const heart2 = document.getElementById('heart2');
+  const error3 = document.getElementById('error3');
+  heart2.addEventListener('click', () => {
+    error3.textContent = '';
+    showMessage();
+    createConfettiBurst();
+  });
+
+  // Incorrect hearts disable
+  document.getElementById('heart1').addEventListener('click', () => {
+    error3.textContent = 'Try the shiny heart! ??';
+  });
+  document.getElementById('heart3').addEventListener('click', () => {
+    error3.textContent = 'Try the shiny heart! ??';
+  });
+
+  // Show puzzle by number
+  function showPuzzle(num) {
+    for(let i = 1; i <= 3; i++) {
+      document.getElementById(`puzzle${i}`).classList.add('hidden');
+    }
+    const current = document.getElementById(`puzzle${num}`);
+    current.classList.remove('hidden');
+    current.focus();
+  }
+
+  // Show final message
+  function showMessage() {
+    for(let i = 1; i <= 3; i++) {
+      document.getElementById(`puzzle${i}`).classList.add('hidden');
+    }
+    const msg = document.getElementById('message');
+    msg.textContent = `Do you love me? ??\nI hope your answer is YES! ??`;
+    msg.style.display = 'block';
+    setTimeout(() => {
+      msg.style.opacity = 1;
+      msg.style.transform = 'scale(1) translateY(0)';
+    }, 50);
+  }
+
+  // Start bg music on user interaction
+  window.addEventListener('click', () => {
+    if(bgMusic.paused) {
+      bgMusic.play();
+    }
+  }, { once: true });
+
+</script>
+
+</body>
+</html>
